@@ -1,103 +1,49 @@
-https://script.google.com/macros/s/AKfycbyFJUK0N-Ax8fB4QRLemU_xZn4hlMnQFOvZOihnIHvmK9LjkIP3_hZJQ15rzlrhm1Y2/exec
-
-<!DOCTYPE html>
-<html lang="ms">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Penilaian Nilai Sepunya MRSM Tumpat</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b}
-header{background:#12345a;color:white;padding:25px 30px}
-header h1{margin:0;font-size:23px}
-header p{margin:8px 0 0;color:#dbeafe}
-main{max-width:1100px;margin:30px auto;padding:0 18px}
-h2{font-size:20px;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
-.card{background:white;padding:22px;border-radius:12px;box-shadow:0 2px 10px #0000000d;border-left:5px solid #2563eb}
-.card h3{font-size:14px;color:#64748b;margin:0 0 12px}
-.number{font-size:32px;font-weight:bold;color:#12345a}
-.status{margin-top:25px;padding:16px;background:white;border-radius:10px;color:#475569}
-footer{text-align:center;color:#64748b;padding:30px;font-size:12px}
-</style>
-</head>
-<body>
-<header>
-<h1>Penilaian Nilai Sepunya</h1>
-<p>MRSM Tumpat | Sistem Pengurusan Penilaian</p>
-</header>
-
-<main>
-<h2>Dashboard Sistem</h2>
-<div class="grid">
-<div class="card">
-<h3>Jumlah Guru</h3>
-<div class="number" id="guru">--</div>
-</div>
-<div class="card">
-<h3>Jumlah Staf</h3>
-<div class="number" id="staf">--</div>
-</div>
-<div class="card">
-<h3>Jumlah Keseluruhan</h3>
-<div class="number" id="staff">--</div>
-</div>
-<div class="card">
-<h3>Penilai PPP</h3>
-<div class="number" id="ppp">--</div>
-</div>
-<div class="card">
-<h3>Penilai PRS2</h3>
-<div class="number" id="prs2">--</div>
-</div>
-<div class="card">
-<h3>Penilai PRS3</h3>
-<div class="number" id="prs3">--</div>
-</div>
-<div class="card">
-<h3>Penilaian Selesai</h3>
-<div class="number" id="selesai">--</div>
-</div>
-<div class="card">
-<h3>Belum Selesai</h3>
-<div class="number" id="belum">--</div>
-</div>
-</div>
-
-<div class="status" id="status">Sedang menyambung ke pangkalan data...</div>
-</main>
-
-<footer>Penilaian Nilai Sepunya MRSM Tumpat</footer>
 
 <script>
 const API_URL = "https://script.google.com/macros/s/AKfycbyFJUK0N-Ax8fB4QRLemU_xZn4hlMnQFOvZOihnIHvmK9LjkIP3_hZJQ15rzlrhm1Y2/exec";
 
-async function loadDashboard(){
+function loadDashboard() {
   const status = document.getElementById("status");
 
-  try{
-    const response = await fetch(API_URL);
-    const data = await response.json();
+  status.textContent = "Sedang menyambung ke pangkalan data...";
 
-    if(!data.ok) throw new Error(data.error || "Ralat API");
+  const callbackName = "dashboardCallback";
 
-    document.getElementById("guru").textContent = data.staff.guru;
-    document.getElementById("staf").textContent = data.staff.staf;
-    document.getElementById("staff").textContent = data.staff.jumlah;
-    document.getElementById("ppp").textContent = data.penilai.ppp;
-    document.getElementById("prs2").textContent = data.penilai.prs2;
-    document.getElementById("prs3").textContent = data.penilai.prs3;
-    document.getElementById("selesai").textContent = data.penilaian.selesai;
-    document.getElementById("belum").textContent = data.penilaian.belum_selesai;
+  window[callbackName] = function(data) {
+    try {
+      if (!data || !data.ok) {
+        throw new Error(data?.error || "Ralat API");
+      }
 
-    status.textContent = "Sambungan pangkalan data berjaya.";
-  }catch(error){
-    status.textContent = "Gagal memuatkan data: " + error.message;
-  }
+      document.getElementById("guru").textContent = data.staff.guru;
+      document.getElementById("staf").textContent = data.staff.staf;
+      document.getElementById("staff").textContent = data.staff.jumlah;
+      document.getElementById("ppp").textContent = data.penilai.ppp;
+      document.getElementById("prs2").textContent = data.penilai.prs2;
+      document.getElementById("prs3").textContent = data.penilai.prs3;
+      document.getElementById("selesai").textContent = data.penilaian.selesai;
+      document.getElementById("belum").textContent = data.penilaian.belum_selesai;
+
+      status.textContent = "Sambungan pangkalan data berjaya.";
+    } catch (error) {
+      status.textContent = "Gagal memuatkan data: " + error.message;
+    } finally {
+      delete window[callbackName];
+      script.remove();
+    }
+  };
+
+  const script = document.createElement("script");
+  script.src = API_URL + "?callback=" + callbackName + "&t=" + Date.now();
+
+  script.onerror = function() {
+    status.textContent = "Gagal menghubungi Google Apps Script.";
+    delete window[callbackName];
+    script.remove();
+  };
+
+  document.body.appendChild(script);
 }
 
 loadDashboard();
 </script>
-</body>
-</html>
