@@ -4,42 +4,36 @@ const API_URL = "https://script.google.com/macros/s/AKfycbyFJUK0N-Ax8fB4QRLemU_x
 
 function loadDashboard() {
   const status = document.getElementById("status");
+  const script = document.createElement("script");
 
   status.textContent = "Sedang menyambung ke pangkalan data...";
 
-  const callbackName = "dashboardCallback";
-
-  window[callbackName] = function(data) {
-    try {
-      if (!data || !data.ok) {
-        throw new Error(data?.error || "Ralat API");
-      }
-
-      document.getElementById("guru").textContent = data.staff.guru;
-      document.getElementById("staf").textContent = data.staff.staf;
-      document.getElementById("staff").textContent = data.staff.jumlah;
-      document.getElementById("ppp").textContent = data.penilai.ppp;
-      document.getElementById("prs2").textContent = data.penilai.prs2;
-      document.getElementById("prs3").textContent = data.penilai.prs3;
-      document.getElementById("selesai").textContent = data.penilaian.selesai;
-      document.getElementById("belum").textContent = data.penilaian.belum_selesai;
-
-      status.textContent = "Sambungan pangkalan data berjaya.";
-    } catch (error) {
-      status.textContent = "Gagal memuatkan data: " + error.message;
-    } finally {
-      delete window[callbackName];
-      script.remove();
+  window.dashboardCallback = function(data) {
+    if (!data || !data.ok) {
+      status.textContent = "Ralat membaca data API.";
+      return;
     }
+
+    document.getElementById("guru").textContent = data.staff.guru;
+    document.getElementById("staf").textContent = data.staff.staf;
+    document.getElementById("staff").textContent = data.staff.jumlah;
+    document.getElementById("ppp").textContent = data.penilai.ppp;
+    document.getElementById("prs2").textContent = data.penilai.prs2;
+    document.getElementById("prs3").textContent = data.penilai.prs3;
+    document.getElementById("selesai").textContent = data.penilaian.selesai;
+    document.getElementById("belum").textContent = data.penilaian.belum_selesai;
+
+    status.textContent = "Sambungan pangkalan data berjaya.";
+    script.remove();
+    delete window.dashboardCallback;
   };
 
-  const script = document.createElement("script");
-  script.src = API_URL + "?callback=" + callbackName + "&t=" + Date.now();
+  script.src = API_URL + "?callback=dashboardCallback&t=" + Date.now();
 
   script.onerror = function() {
     status.textContent = "Gagal menghubungi Google Apps Script.";
-    delete window[callbackName];
     script.remove();
+    delete window.dashboardCallback;
   };
 
   document.body.appendChild(script);
@@ -47,3 +41,4 @@ function loadDashboard() {
 
 loadDashboard();
 </script>
+
